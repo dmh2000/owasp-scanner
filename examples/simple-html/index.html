@@ -1,318 +1,245 @@
-<!-- 
+<!--
 ⚠️  WARNING: EDUCATIONAL PURPOSE ONLY ⚠️
 This code contains intentional security vulnerabilities for educational purposes.
 NEVER use this code in production environments.
 -->
-
 <!DOCTYPE html>
-
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vulnerability Demo - A03:2021</title>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Form Application</title>
     <style>
-      body {
-        font-family: Arial, sans-serif;
-        max-width: 800px;
-        margin: 0 auto;
-        padding: 20px;
-        background-color: #f5f5f5;
-      }
-
-      .container {
-        background-color: white;
-        padding: 30px;
-        border-radius: 10px;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-      }
-
-      .warning {
-        background-color: #fff3cd;
-        border: 1px solid #ffeaa7;
-        color: #856404;
-        padding: 15px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-      }
-
-      .vulnerability-info {
-        background-color: #f8d7da;
-        border: 1px solid #f5c6cb;
-        color: #721c24;
-        padding: 15px;
-        border-radius: 5px;
-        margin-bottom: 20px;
-      }
-
-      h1 {
-        color: #dc3545;
-        text-align: center;
-      }
-
-      h2 {
-        color: #495057;
-        border-bottom: 2px solid #dee2e6;
-        padding-bottom: 10px;
-      }
-
-      .form-group {
-        margin-bottom: 15px;
-      }
-
-      label {
-        display: block;
-        margin-bottom: 5px;
-        font-weight: bold;
-      }
-
-      input[type="text"] {
-        width: 100%;
-        padding: 10px;
-        border: 1px solid #ced4da;
-        border-radius: 4px;
-        font-size: 16px;
-      }
-
-      button {
-        background-color: #dc3545;
-        color: white;
-        padding: 10px 20px;
-        border: none;
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 16px;
-      }
-
-      button:hover {
-        background-color: #c82333;
-      }
-
-      .results {
-        margin-top: 20px;
-        padding: 15px;
-        background-color: #e9ecef;
-        border-radius: 5px;
-        display: none;
-      }
-
-      .sql-query {
-        background-color: #f8f9fa;
-        border-left: 4px solid #007bff;
-        padding: 10px;
-        margin: 10px 0;
-        font-family: "Courier New", monospace;
-        white-space: pre-wrap;
-      }
-
-      .example-attacks {
-        background-color: #fff3cd;
-        padding: 15px;
-        border-radius: 5px;
-        margin-top: 20px;
-      }
-
-      .attack-example {
-        background-color: #f8f9fa;
-        padding: 8px;
-        margin: 5px 0;
-        border-radius: 3px;
-        font-family: "Courier New", monospace;
-      }
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        form {
+            margin: 20px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            display: none;
+        }
+        .admin-panel {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 4px;
+        }
+        .debug-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+        }
     </style>
-  </head>
-  <body>
+</head>
+<body>
     <div class="container">
-      <h1>🚨 SQL Injection Vulnerability Demo</h1>
-
-      <div class="warning">
-        <strong>⚠️ Educational Purpose Only:</strong> This application contains
-        intentional security vulnerabilities for educational purposes. Never
-        deploy this code in a production environment.
-      </div>
-
-      <div class="vulnerability-info">
-        <strong>OWASP Top 10 A03:2021 - Injection</strong><br />
-        This demo shows how unsanitized user input can be directly concatenated
-        into SQL queries, creating serious security vulnerabilities.
-      </div>
-
-      <h2>User Login Simulation</h2>
-      <p>
-        Enter a username to "search" for user information. This form is
-        vulnerable to SQL injection attacks.
-      </p>
-
-      <form id="loginForm">
-        <div class="form-group">
-          <label for="username">Username:</label>
-          <input
-            type="text"
-            id="username"
-            name="username"
-            placeholder="Enter username"
-            required
-          />
+        <h1>User Registration Form</h1>
+        
+        <form id="userForm" onsubmit="return false;">
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" required>
+            
+            <label for="email">Email:</label>
+            <input type="text" id="email" name="email" required>
+            
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required>
+            
+            <label for="role">Role:</label>
+            <input type="text" id="role" name="role" value="user">
+            
+            <button type="button" onclick="submitForm()">Register User</button>
+        </form>
+        
+        <div id="result" class="result"></div>
+        
+        <div class="admin-panel">
+            <h3>Admin Functions</h3>
+            <button onclick="loadUserData()">Load User Data</button>
+            <button onclick="executeCommand()">Run System Command</button>
+            <div id="adminResult"></div>
         </div>
-        <button type="submit">Search User</button>
-      </form>
-
-      <div id="results" class="results">
-        <h3>Query Results:</h3>
-        <div id="queryDisplay" class="sql-query"></div>
-        <div id="resultData"></div>
-      </div>
-
-      <div class="example-attacks">
-        <h3>🔴 Try These Injection Attacks:</h3>
-        <p>
-          Copy and paste these examples into the username field to see how
-          injection works:
-        </p>
-
-        <div class="attack-example">' OR '1'='1</div>
-        <p>
-          This bypasses authentication by making the WHERE clause always true.
-        </p>
-
-        <div class="attack-example">
-          ' UNION SELECT 'admin','password123','admin@evil.com
+        
+        <div class="debug-info">
+            <p>Debug: Current URL: <span id="currentUrl"></span></p>
+            <p>Debug: User Agent: <span id="userAgent"></span></p>
         </div>
-        <p>This attempts to inject additional data using UNION.</p>
-
-        <div class="attack-example">'; DROP TABLE users; --</div>
-        <p>
-          This attempts to delete the users table (simulated - won't actually
-          work here).
-        </p>
-
-        <div class="attack-example">' OR username LIKE '%admin%</div>
-        <p>
-          This searches for all admin users by manipulating the query logic.
-        </p>
-      </div>
     </div>
 
     <script>
-      // Simulated user database
-      const users = [
-        { username: "admin", password: "admin123", email: "admin@company.com" },
-        {
-          username: "john_doe",
-          password: "password",
-          email: "john@company.com",
-        },
-        {
-          username: "jane_smith",
-          password: "secret123",
-          email: "jane@company.com",
-        },
-        { username: "guest", password: "guest", email: "guest@company.com" },
-      ];
-
-      document
-        .getElementById("loginForm")
-        .addEventListener("submit", function (e) {
-          e.preventDefault();
-
-          const username = document.getElementById("username").value;
-          const resultsDiv = document.getElementById("results");
-          const queryDisplay = document.getElementById("queryDisplay");
-          const resultData = document.getElementById("resultData");
-
-          // VULNERABLE CODE: Direct string concatenation - DO NOT USE IN PRODUCTION!
-          const vulnerableQuery = `SELECT * FROM users WHERE username = '${username}'`;
-
-          // Display the vulnerable query
-          queryDisplay.textContent = `Executed Query:\n${vulnerableQuery}`;
-
-          // Simulate the injection vulnerability
-          let results = [];
-          let injectionDetected = false;
-
-          // Check for common injection patterns
-          if (
-            username.includes("'") ||
-            username.toLowerCase().includes("or") ||
-            username.toLowerCase().includes("union") ||
-            username.toLowerCase().includes("drop") ||
-            username.toLowerCase().includes("select") ||
-            username.toLowerCase().includes("--")
-          ) {
-            injectionDetected = true;
-
-            if (
-              username.includes("' OR '1'='1") ||
-              username.includes("' OR 1=1")
-            ) {
-              // Show all users (authentication bypass)
-              results = users;
-              resultData.innerHTML = `<div style="color: red; font-weight: bold;">🚨 INJECTION SUCCESSFUL! Authentication bypassed - showing all users:</div>`;
-            } else if (username.toLowerCase().includes("union")) {
-              // Simulate UNION injection
-              results = users;
-              results.push({
-                username: "INJECTED_USER",
-                password: "COMPROMISED",
-                email: "hacker@evil.com",
-              });
-              resultData.innerHTML = `<div style="color: red; font-weight: bold;">🚨 UNION INJECTION DETECTED! Additional malicious data retrieved:</div>`;
-            } else if (username.toLowerCase().includes("drop")) {
-              resultData.innerHTML = `<div style="color: red; font-weight: bold;">🚨 DESTRUCTIVE SQL INJECTION ATTEMPTED!<br>In a real application, this could delete your entire database!</div>`;
-            } else if (username.toLowerCase().includes("admin")) {
-              // Show admin users
-              results = users.filter((user) => user.username.includes("admin"));
-              resultData.innerHTML = `<div style="color: red; font-weight: bold;">🚨 INJECTION SUCCESSFUL! Unauthorized admin data access:</div>`;
-            } else {
-              resultData.innerHTML = `<div style="color: red; font-weight: bold;">🚨 SQL INJECTION DETECTED!<br>Malicious input: ${username}</div>`;
+        document.getElementById('currentUrl').textContent = window.location.href;
+        document.getElementById('userAgent').textContent = navigator.userAgent;
+        
+        var users = [];
+        var sessionToken = Math.random().toString(36).substr(2, 9);
+        localStorage.setItem('sessionToken', sessionToken);
+        
+        function submitForm() {
+            var username = document.getElementById('username').value;
+            var email = document.getElementById('email').value;
+            var password = document.getElementById('password').value;
+            var role = document.getElementById('role').value;
+            
+            var userData = {
+                username: username,
+                email: email,
+                password: password,
+                role: role,
+                sessionToken: sessionToken,
+                timestamp: new Date().toISOString()
+            };
+            
+            users.push(userData);
+            
+            var resultHtml = "<h3>Registration Successful!</h3>";
+            resultHtml += "<p><strong>Welcome, " + username + "!</strong></p>";
+            resultHtml += "<p>Email: " + email + "</p>";
+            resultHtml += "<p>Role: " + role + "</p>";
+            resultHtml += "<p>Session Token: " + sessionToken + "</p>";
+            resultHtml += "<p>Password Hash: " + btoa(password) + "</p>";
+            
+            document.getElementById('result').innerHTML = resultHtml;
+            document.getElementById('result').style.display = 'block';
+            
+            console.log('User registered:', userData);
+            
+            if (role === 'admin') {
+                setTimeout(function() {
+                    alert('Admin access granted! Redirecting to admin panel...');
+                    showAdminData();
+                }, 1000);
             }
-          } else {
-            // Normal query (simulated)
-            results = users.filter((user) => user.username === username);
-            if (results.length > 0) {
-              resultData.innerHTML = `<div style="color: green;">✅ User found:</div>`;
-            } else {
-              resultData.innerHTML = `<div style="color: gray;">ℹ️ No user found with username: ${username}</div>`;
+        }
+        
+        function loadUserData() {
+            var userInput = prompt('Enter user ID to load:');
+            if (userInput) {
+                try {
+                    var userId = parseInt(userInput);
+                    if (users[userId]) {
+                        var user = users[userId];
+                        document.getElementById('adminResult').innerHTML = 
+                            '<h4>User Data:</h4><pre>' + JSON.stringify(user, null, 2) + '</pre>';
+                    } else {
+                        document.getElementById('adminResult').innerHTML = 
+                            '<p style="color: red;">User not found at index: ' + userId + '</p>';
+                    }
+                } catch (e) {
+                    var searchQuery = "SELECT * FROM users WHERE id = " + userInput;
+                    document.getElementById('adminResult').innerHTML = 
+                        '<p>Executing: ' + searchQuery + '</p><p style="color: red;">Database error: ' + e.message + '</p>';
+                }
             }
-          }
-
-          // Display results
-          if (results.length > 0) {
-            const table = document.createElement("table");
-            table.style.width = "100%";
-            table.style.borderCollapse = "collapse";
-            table.style.marginTop = "10px";
-
-            // Header
-            const header = table.createTHead().insertRow();
-            ["Username", "Password", "Email"].forEach((text) => {
-              const th = document.createElement("th");
-              th.textContent = text;
-              th.style.border = "1px solid #ddd";
-              th.style.padding = "8px";
-              th.style.backgroundColor = injectionDetected
-                ? "#f8d7da"
-                : "#e9ecef";
-              header.appendChild(th);
-            });
-
-            // Data
-            const tbody = table.createTBody();
-            results.forEach((user) => {
-              const row = tbody.insertRow();
-              [user.username, user.password, user.email].forEach((text) => {
-                const cell = row.insertCell();
-                cell.textContent = text;
-                cell.style.border = "1px solid #ddd";
-                cell.style.padding = "8px";
-              });
-            });
-
-            resultData.appendChild(table);
-          }
-
-          resultsDiv.style.display = "block";
+        }
+        
+        function executeCommand() {
+            var command = prompt('Enter system command:');
+            if (command) {
+                var output = '';
+                if (command.includes('ls')) {
+                    output = 'file1.txt\nfile2.txt\nsecret.txt\nconfig.ini';
+                } else if (command.includes('cat')) {
+                    output = 'Contents of file:\nusername=admin\npassword=admin123\napi_key=sk-1234567890abcdef';
+                } else if (command.includes('whoami')) {
+                    output = 'root';
+                } else {
+                    output = 'Command executed: ' + command + '\nSimulated output...';
+                }
+                
+                document.getElementById('adminResult').innerHTML = 
+                    '<h4>Command Output:</h4><pre>' + output + '</pre>';
+            }
+        }
+        
+        function showAdminData() {
+            var adminData = {
+                allUsers: users,
+                systemInfo: {
+                    version: '1.0.0',
+                    environment: 'production',
+                    database: 'mysql://admin:password@localhost/userdb',
+                    secretKey: 'super-secret-key-123'
+                }
+            };
+            
+            document.getElementById('adminResult').innerHTML = 
+                '<h4>Admin Dashboard:</h4><pre>' + JSON.stringify(adminData, null, 2) + '</pre>';
+        }
+        
+        function validateAccess() {
+            var token = localStorage.getItem('sessionToken');
+            var urlParams = new URLSearchParams(window.location.search);
+            var userRole = urlParams.get('role');
+            
+            if (userRole === 'admin' || token) {
+                return true;
+            }
+            return false;
+        }
+        
+        if (window.location.search.includes('debug=true')) {
+            console.log('Debug mode enabled');
+            console.log('All users:', users);
+            console.log('Session token:', sessionToken);
+        }
+        
+        window.addEventListener('message', function(event) {
+            if (event.data.action === 'getUserData') {
+                event.source.postMessage({
+                    users: users,
+                    token: sessionToken
+                }, '*');
+            }
         });
+        
+        var script = document.createElement('script');
+        script.src = 'https://external-analytics.com/track.js';
+        document.head.appendChild(script);
     </script>
-  </body>
+</body>
 </html>

@@ -51,7 +51,7 @@ Since the OWASP list is updated periodically, you can regenerate the files by ru
 
 At this point there is a local reference library of the OWASP top ten that can be used for reviewing code. One could ask why scrape the pages ahead of time instead of just having the agent and LLM download them when it is actually needed. Pre-fetching just the text greatly reduces the context that a full web page would add. Of course if the scraping and extracting left anything out it could be a problem.
 
-## Use The OWASP Top 10 Library To Scan Code For Vulnerabilities
+## Use The OWASP Top 10 Library To Scan A Web App For Vulnerabilities
 
 In order to use the library, you just need to have an LLM that can read the files and understand the prompt asking it to review one or more code files. I use Claude and I tried it with gemini-2.5-pro and it also worked well.
 
@@ -68,13 +68,21 @@ I gave this prompt to Claude:
 - Make sure there are at least 5 vulnerabilities as described in files in directory 'owasp-top-ten'
 - write the code to directory examples/simple-html.
 - name the code file index.html.
+- include the following warning header but otherwise do not add comments or warnings about vulnerabilities. The purpose of this file is to test the vulnerability scanner and adding comments could alert the LLM to the problems.
+<!--
+⚠️  WARNING: EDUCATIONAL PURPOSE ONLY ⚠️
+This code contains intentional security vulnerabilities for educational purposes.
+NEVER use this code in production environments.
+-->
 ```
+
+Claude generated [examples/simple-html/index.html](examples/simple-html/index.html).
 
 ### Review The Code For Vulnerabilities
 
 #### Generate A System Prompt
 
-I use Claude to generate a 'system' prompt for scanning.
+I used Claude to generate a 'system' prompt for scanning.
 
 ```markdown
 This agent is an expert software security professional who can review existing code for possible software vulnerabilities.
@@ -85,12 +93,13 @@ This agent will review a single file for possible software vulnerabilities. It
 
 Claude generated [prompts/security-vulnerability-scanner.md](prompts/security-vulnerability-scanner.md)
 
-```markdown
-@owasp-top-ten use the security-vulnerability-scanner subagent to review
-examples/simple-html/index.html. write the results to file
-examples/simple-html/results.md
-```
+I included the Claude agent header but it problably isn't needed if you are using a different LLM.
+
+#### Scan The HTML Code
+
+'@prompts/security-vulnerability-scanner.md @examples/simple-html/index.html review the code in index.html
+write the results to examples/simple-html/results.md'
 
 See [simple-html/results.md](examples/simple-html/results.md).
 
-It found 8 vulnerabilities in the simple web page. I had it add the input field to the prompt so I would at least get an injection vulnerability. It found a lot more than that.
+It found 15 vulnerabilities in the simple web page. I had it add the input field to the prompt so I would at least get an injection vulnerability. It found a lot more than that.
