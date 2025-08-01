@@ -1,6 +1,6 @@
 # Building an AI-Powered Security Scanner: From OWASP Documentation to Automated Code Review
 
-The full code and instructions for this project in github at [owasp-scanner](https://github.com/dmh2000/owasp-scanner). 98% of the code has been generated using Anthropic Claude Code.
+The full instructions for this project are in github at [owasp-scanner](https://github.com/dmh2000/owasp-scanner). The bulk of the work is done by Claude and a set of prompts. The only code are a couple of simple programs to test the scanner against.
 
 As developers increasingly rely on LLMs for code generation and assistance, there's a growing need for automated security review tools that can keep pace with rapid development cycles. This post explores how to build a comprehensive security scanning system using Claude Code, combining web scraping, documentation generation, and AI-powered vulnerability detection.
 
